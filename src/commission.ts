@@ -42,6 +42,11 @@ export interface CommissionInput {
   /** valor da venda do imovel */
   saleValue: Decimal.Value;
   plan: CommissionPlan;
+  /**
+   * Comissao total FIXA em R$ (negociada). Quando informada, substitui o calculo
+   * por percentual (base = este valor); a divisao entre papeis continua por %.
+   */
+  fixedCommission?: Decimal.Value;
 }
 
 export interface CommissionShare {
@@ -131,7 +136,15 @@ export function calcCommission(input: CommissionInput): CommissionResult {
   }
 
   // --- base de comissao ------------------------------------------------------
-  const commissionBase = pct(saleValue, totalPercent);
+  // Comissao fixa (R$) negociada substitui o calculo por percentual.
+  let commissionBase: Money;
+  if (input.fixedCommission != null) {
+    const fixed = toCents(finiteDecimal(input.fixedCommission, 'fixedCommission'));
+    if (fixed.isNegative()) throw new Error('fixedCommission nao pode ser negativo');
+    commissionBase = fixed;
+  } else {
+    commissionBase = pct(saleValue, totalPercent);
+  }
 
   // --- percentuais liquidos por papel ---------------------------------------
   // A IMOBILIARIA recebe seu percentual liquido (bruto - gerente); o GERENTE

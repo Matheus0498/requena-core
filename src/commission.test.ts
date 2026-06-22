@@ -360,4 +360,24 @@ describe('calcCommission', () => {
       }),
     ).toThrow(/override de gerente/);
   });
+
+  it('comissao FIXA (R$) substitui o calculo por % e mantem a divisao', () => {
+    const r = calcCommission({
+      saleValue: 1000000,
+      fixedCommission: 30000, // R$ 30.000 negociado (ignora os 6%)
+      plan: {
+        totalPercent: 6,
+        components: [
+          { role: 'IMOBILIARIA', percent: 50 },
+          { role: 'CAPTADOR', percent: 25 },
+          { role: 'VENDEDOR', percent: 25 },
+        ],
+      },
+    });
+    expect(r.commissionBase.toFixed(2)).toBe('30000.00');
+    expect(find(r, 'IMOBILIARIA').amount.toFixed(2)).toBe('15000.00');
+    expect(find(r, 'CAPTADOR').amount.toFixed(2)).toBe('7500.00');
+    expect(find(r, 'VENDEDOR').amount.toFixed(2)).toBe('7500.00');
+    expect(r.distributed.toFixed(2)).toBe('30000.00');
+  });
 });

@@ -7,3 +7,6 @@ export * from './payout.js';
 export * from './mora.js';
 export * from './reajuste.js';
 export * from './cycle.js';
+export * from './installments.js';
+export * from './amortization.js';
+export * from './document.js';
