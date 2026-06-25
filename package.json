@@ -1,6 +1,6 @@
 {
   "name": "@requena/core",
-  "version": "0.1.0-beta",
+  "version": "0.1.0",
   "description": "Requena — regras de domínio puras (financeiro, comissão, mora, reajuste). Sem infra.",
   "private": true,
   "type": "module",
